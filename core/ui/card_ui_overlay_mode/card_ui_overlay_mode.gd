@@ -26,6 +26,7 @@ var xwayland_primary := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_PRIMARY)
 var xwayland_ogui := gamescope.get_xwayland(gamescope.XWAYLAND_TYPE_OGUI)
 var overlay_window_id := 0
 var last_overlay := 0
+var set_steam_overlay_focus := false
 
 # Process
 var PID: int = OS.get_process_id()
@@ -321,7 +322,7 @@ func _on_base_state_entered(_from: State) -> void:
 	self.last_overlay = xwayland_ogui.overlay_focused
 	self.xwayland_ogui.set_overlay(overlay_window_id, 0)
 
-	if self.underlay_window_id:
+	if self.underlay_window_id and self.set_steam_overlay_focus:
 		self.xwayland_ogui.set_overlay(underlay_window_id, 1)
 
 
@@ -337,6 +338,7 @@ func _on_base_state_exited(_to: State) -> void:
 		#logger.error("Unable to set STEAM_INPUT_FOCUS atom!")
 
 	# Manage overlay
+	self.set_steam_overlay_focus = self.xwayland_ogui.get_overlay(underlay_window_id) == 1
 	self.xwayland_ogui.set_overlay(overlay_window_id, 1)
 	if self.last_overlay:
 		self.xwayland_ogui.set_overlay(self.last_overlay, 0)
