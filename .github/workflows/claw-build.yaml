@@ -1,0 +1,19 @@
+name: Claw build
+
+on:
+  push:
+    branches: [claw]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: make in-docker IMAGE_TAG=4.7.1 TARGET='dist-archive'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opengamepadui-x86_64
+          path: dist/opengamepadui-x86_64.tar.gz
